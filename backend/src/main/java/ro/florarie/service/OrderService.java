@@ -9,12 +9,10 @@ import ro.florarie.dto.CreateOrderRequest;
 import ro.florarie.dto.OrderItemRequest;
 import ro.florarie.dto.OrderItemResponse;
 import ro.florarie.dto.OrderResponse;
-import ro.florarie.entity.Order;
-import ro.florarie.entity.OrderItem;
-import ro.florarie.entity.OrderStatus;
-import ro.florarie.entity.Product;
+import ro.florarie.entity.*;
 import ro.florarie.repository.OrderRepository;
 import ro.florarie.repository.ProductRepository;
+import ro.florarie.repository.UserRepository;
 
 import java.math.BigDecimal;
 import java.time.Year;
@@ -27,14 +25,20 @@ public class OrderService {
 
     private static final BigDecimal FREE_SHIPPING_THRESHOLD = new BigDecimal("250.00");
     private static final BigDecimal STANDARD_SHIPPING_COST = new BigDecimal("25.00");
+    private final UserRepository userRepository;
 
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
 
     @Transactional
-    public OrderResponse createOrder(CreateOrderRequest request) {
+    public OrderResponse createOrder(CreateOrderRequest request, String userEmail) {
+        User user = null;
+        if (userEmail != null) {
+            user = userRepository.findByEmail(userEmail).orElse(null);
+        }
         Order order = Order.builder()
                 .orderNumber(generateOrderNumber())
+                .user(user)
                 .customerName(request.customerName().trim())
                 .customerEmail(request.customerEmail().trim())
                 .customerPhone(request.customerPhone().trim())
@@ -142,5 +146,30 @@ public class OrderService {
                 order.getCreatedAt(),
                 itemResponses
         );
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getOrdersForUser(String userEmail) {
+        return orderRepository.findByUserEmailOrderByCreatedAtDesc(userEmail).stream()
+                .map(this::toOrderResponse)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<OrderResponse> getAllOrders() {
+        return orderRepository.findAllByOrderByCreatedAtDesc().stream()
+                .map(this::toOrderResponse)
+                .toList();
+    }
+
+    @Transactional
+    public OrderResponse updateOrderStatus(Long orderId, OrderStatus newStatus) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Comanda cu ID " + orderId + " nu a fost gasita."
+                ));
+        order.setStatus(newStatus);
+        return toOrderResponse(orderRepository.save(order));
     }
 }
