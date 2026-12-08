@@ -4,15 +4,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import ro.florarie.entity.Category;
-import ro.florarie.entity.Product;
-import ro.florarie.entity.Role;
-import ro.florarie.entity.User;
+import ro.florarie.entity.*;
 import ro.florarie.repository.CategoryRepository;
+import ro.florarie.repository.CouponRepository;
 import ro.florarie.repository.ProductRepository;
 import ro.florarie.repository.UserRepository;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Component
@@ -23,10 +22,12 @@ public class DataSeeder implements CommandLineRunner {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CouponRepository couponRepository;
 
     @Override
     public void run(String... args) {
         seedUsers();
+        seedCoupons();
         if (categoryRepository.count() > 0) {
             return;
         }
@@ -229,6 +230,32 @@ public class DataSeeder implements CommandLineRunner {
                     .email("client@atelierbotanica.ro")
                     .password(passwordEncoder.encode("Client123!"))
                     .role(Role.CLIENT)
+                    .build());
+        }
+    }
+
+    private void seedCoupons() {
+        if (!couponRepository.existsByCodeIgnoreCase("BOTANICA10")) {
+            couponRepository.save(Coupon.builder()
+                    .code("BOTANICA10")
+                    .discountType(DiscountType.PERCENTAGE)
+                    .discountValue(new BigDecimal("10.00"))
+                    .minOrderAmount(new BigDecimal("100.00"))
+                    .maxUses(100)
+                    .expiresAt(LocalDateTime.now().plusMonths(6))
+                    .active(true)
+                    .build());
+        }
+
+        if (!couponRepository.existsByCodeIgnoreCase("FLORARIE30")) {
+            couponRepository.save(Coupon.builder()
+                    .code("FLORARIE30")
+                    .discountType(DiscountType.FIXED)
+                    .discountValue(new BigDecimal("30.00"))
+                    .minOrderAmount(new BigDecimal("150.00"))
+                    .maxUses(50)
+                    .expiresAt(LocalDateTime.now().plusMonths(6))
+                    .active(true)
                     .build());
         }
     }

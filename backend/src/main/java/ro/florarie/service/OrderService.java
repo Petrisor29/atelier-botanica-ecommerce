@@ -25,10 +25,11 @@ public class OrderService {
 
     private static final BigDecimal FREE_SHIPPING_THRESHOLD = new BigDecimal("250.00");
     private static final BigDecimal STANDARD_SHIPPING_COST = new BigDecimal("25.00");
-    private final UserRepository userRepository;
 
+    private final UserRepository userRepository;
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
+    private final CouponService couponService;
 
     @Transactional
     public OrderResponse createOrder(CreateOrderRequest request, String userEmail) {
@@ -36,6 +37,7 @@ public class OrderService {
         if (userEmail != null) {
             user = userRepository.findByEmail(userEmail).orElse(null);
         }
+
         Order order = Order.builder()
                 .orderNumber(generateOrderNumber())
                 .user(user)
@@ -83,10 +85,21 @@ public class OrderService {
             subtotal = subtotal.add(lineTotal);
         }
 
-        BigDecimal shippingCost = calculateShippingCost(request.deliveryMethod(), subtotal);
-        BigDecimal total = subtotal.add(shippingCost);
+        BigDecimal discountAmount = BigDecimal.ZERO;
+        String appliedCouponCode = null;
+
+        if (request.couponCode() != null && !request.couponCode().isBlank()) {
+            discountAmount = couponService.applyCouponForOrder(request.couponCode(), subtotal);
+            appliedCouponCode = request.couponCode().trim().toUpperCase();
+        }
+
+        BigDecimal discountedSubtotal = subtotal.subtract(discountAmount);
+        BigDecimal shippingCost = calculateShippingCost(request.deliveryMethod(), discountedSubtotal);
+        BigDecimal total = discountedSubtotal.add(shippingCost);
 
         order.setSubtotal(subtotal);
+        order.setCouponCode(appliedCouponCode);
+        order.setDiscountAmount(discountAmount);
         order.setShippingCost(shippingCost);
         order.setTotal(total);
 
@@ -141,6 +154,8 @@ public class OrderService {
                 order.getPaymentMethod(),
                 order.getStatus(),
                 order.getSubtotal(),
+                order.getCouponCode(),
+                order.getDiscountAmount(),
                 order.getShippingCost(),
                 order.getTotal(),
                 order.getCreatedAt(),

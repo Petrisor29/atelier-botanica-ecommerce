@@ -33,5 +33,7 @@ public record CreateOrderRequest(
 
         @NotEmpty(message = "Cosul de cumparaturi nu poate fi gol.")
         @Valid
-        List<OrderItemRequest> items
+        List<OrderItemRequest> items,
+
+        String couponCode
 ) {}

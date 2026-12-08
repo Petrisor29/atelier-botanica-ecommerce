@@ -17,6 +17,8 @@ public record OrderResponse(
         String paymentMethod,
         OrderStatus status,
         BigDecimal subtotal,
+        String coupoCode,
+        BigDecimal discountAmount,
         BigDecimal shippingCost,
         BigDecimal total,
         LocalDateTime createdAt,
