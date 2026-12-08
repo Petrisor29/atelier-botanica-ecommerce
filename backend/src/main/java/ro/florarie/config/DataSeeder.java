@@ -2,11 +2,15 @@ package ro.florarie.config;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import ro.florarie.entity.Category;
 import ro.florarie.entity.Product;
+import ro.florarie.entity.Role;
+import ro.florarie.entity.User;
 import ro.florarie.repository.CategoryRepository;
 import ro.florarie.repository.ProductRepository;
+import ro.florarie.repository.UserRepository;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -17,9 +21,12 @@ public class DataSeeder implements CommandLineRunner {
 
     private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) {
+        seedUsers();
         if (categoryRepository.count() > 0) {
             return;
         }
@@ -206,4 +213,24 @@ public class DataSeeder implements CommandLineRunner {
 
         productRepository.saveAll(products);
     }
+    private void seedUsers() {
+        if (!userRepository.existsByEmail("admin@atelierbotanica.ro")) {
+            userRepository.save(User.builder()
+                    .fullName("Administrator Atelier Botanica")
+                    .email("admin@atelierbotanica.ro")
+                    .password(passwordEncoder.encode("Admin123!"))
+                    .role(Role.ADMIN)
+                    .build());
+        }
+
+        if (!userRepository.existsByEmail("client@atelierbotanica.ro")) {
+            userRepository.save(User.builder()
+                    .fullName("Maria Ionescu")
+                    .email("client@atelierbotanica.ro")
+                    .password(passwordEncoder.encode("Client123!"))
+                    .role(Role.CLIENT)
+                    .build());
+        }
+    }
 }
+
