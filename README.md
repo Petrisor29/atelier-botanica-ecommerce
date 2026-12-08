@@ -1,43 +1,82 @@
-# Atelier Botanica – Magazin Online (Florărie)
+# Atelier Botanica - Full-Stack E-Commerce Platform
 
-Proiect de laborator la disciplina **Comerț Electronic**.
+Aplicatie web full-stack de tip magazin online pentru o florarie (brand fictiv *Atelier Botanica*), construita cu Spring Boot, React si PostgreSQL.
 
-## 1. Autor și temă
-- **Student:** [Numele tău complet]
-- **Tema:** Magazin online de florărie sub brandul fictiv *Atelier Botanica* (buchete de flori, aranjamente florale, plante de apartament).
-- **Link aplicație publicată:** *(se va adăuga la etapa de deploy)*
+- **Autor:** Petrisor-Constantin Gainaru-Balaci
+- **Live Demo:** *(in curs de publicare)*
 
-## 2. Tehnologii folosite
-- **Backend:** Java, Spring Boot 3, Spring Security (JWT + BCrypt), Spring Data JPA
+## Tehnologii folosite
+- **Backend:** Java 21+, Spring Boot 4, Spring Web, Spring Data JPA, Spring Security (JWT + BCrypt), Bean Validation
 - **Frontend:** React, Vite, Tailwind CSS
-- **Bază de date:** PostgreSQL
-- **Containerizare & Hosting:** Docker, Docker Compose, Render / Vercel / Neon
+- **Baza de date:** PostgreSQL 16
+- **DevOps & Hosting:** Docker, Docker Compose, Render / Vercel / Neon
 
-## 3. Instalare și rulare locală
-1. Clonează repository-ul și copiază fișierul de variabile de mediu:
-   bash
-   cp .env.example .env
-2. bash
-   docker compose up -d
-   *(Instrucțiunile pentru backend și frontend se vor completa în pașii următori.)*
+## Functionalitati
 
-## 4. Conturi de test
-- **Administrator:** *(se vor adăuga la implementarea autentificării)*
-- **Client:** *(se vor adăuga la implementarea autentificării)*
+### Implementate
+- [x] Infrastructura containerizata pentru baza de date PostgreSQL (Docker Compose)
+- [x] Popularea automata a catalogului (`DataSeeder`) cu 3 categorii si 15 produse
+- [x] API REST pentru catalog: listare categorii, produse evidentiate, detalii produs dupa slug
+- [x] Cautare dupa nume, filtrare dupa categorie si interval de pret, sortare (noutate, pret crescator/descrescator)
+- [x] Calcul automat al procentului de reducere pe baza celui mai mic pret din ultimele 30 de zile
+- [x] Configurare CORS pentru integrarea cu frontend-ul React
 
-## 5. Cerințe implementate
-- [ ] **Nivelul 1 – Minim obligatoriu**
-- [ ] **Nivelul 2 – Intermediar**
-- [ ] **Nivelul 3 – Avansat:**
-- [ ] `A3` – API REST documentat (OpenAPI / Swagger)
-- [ ] `A8` – Coduri de reducere
-- [ ] `A15` – Dashboard de vânzări
-- [ ] `A16` – Teste automate
-- [ ] `A17` – Containerizare (Docker Compose)
+### In dezvoltare
+- [ ] Cos de cumparaturi si plasare comenzi (validare pe server, scadere automata a stocului)
+- [ ] Autentificare si autorizare pe roluri (`CLIENT`, `ADMIN`) cu JWT si parole criptate cu BCrypt
+- [ ] Panou de administrare (CRUD produse, gestionare status comenzi)
+- [ ] Dashboard de vanzari cu statistici si grafice
+- [ ] Coduri de reducere (cupoane procentuale si fixe, cu valabilitate si limita de utilizari)
+- [ ] Documentatie API interactiva (OpenAPI / Swagger)
+- [ ] Interfata web responsive in React (inclusiv pagini legale si banner cookies)
+- [ ] Teste automate (JUnit 5 + Mockito) si containerizare completa (`docker-compose.yml`)
 
-## 6. Date de test
-*(Coduri de reducere și alte date de test vor fi documentate aici.)*
+## Instalare si rulare locala
 
-## 7. Declarație privind utilizarea instrumentelor AI și resurse externe
-- **Instrumente AI:** Gemini (utilizat pentru proiectarea arhitecturii, asistență la scrierea codului și documentație). Întregul cod a fost revizuit, înțeles și testat de autor.
-- **Imagini:** Fotografii cu licență liberă (Unsplash / Pexels), cu sursele atribuite unde este necesar.
+### Cerinte preliminare
+- Java 21+ (JDK)
+- Maven 3.9+
+- Docker Desktop
+- Node.js 20+ *(pentru frontend)*
+
+### Pasi de pornire
+1. Cloneaza repository-ul:
+   ```bash
+   git clone [https://github.com/Petrisor29/atelier-botanica-ecommerce.git](https://github.com/Petrisor29/atelier-botanica-ecommerce.git)
+   cd atelier-botanica-ecommerce
+
+2. Creeaza fisierul .env din template si configureaza variabilele locale:
+
+Bash
+cp .env.example .env
+3. Porneste baza de date PostgreSQL cu Docker:
+
+Bash
+docker compose up -d
+4. Porneste backend-ul Spring Boot (ruleaza pe portul 8081):
+
+Bash
+cd backend
+mvn spring-boot:run
+
+
+Endpoint-uri API disponibile
+GET /api/categories - lista categoriilor
+
+GET /api/products - lista produselor (suporta parametrii category, search, minPrice, maxPrice, sort)
+
+GET /api/products/featured - produse evidentiate
+
+GET /api/products/{slug} - detaliile unui produs
+
+Conturi si date de test
+Administrator: (se vor adauga dupa implementarea modulului de autentificare)
+
+Client: (se vor adauga dupa implementarea modulului de autentificare)
+
+Cupoane de test: (se vor adauga dupa implementarea modulului de cupoane)
+
+Resurse si instrumente utilizate
+Imagini: Fotografii cu licenta libera (Unsplash).
+
+Asistenta dezvoltare: Gemini a fost utilizat ca asistent pentru structurarea arhitecturii, generarea de cod boilerplate si documentatie. Intregul cod a fost revizuit, inteles si testat de autor.
